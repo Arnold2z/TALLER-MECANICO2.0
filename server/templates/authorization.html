@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Autorización de Recepción de Vehículo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .info-section {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px dashed #ddd;
+            border-radius: 4px;
+        }
+        .info-section p {
+            margin: 5px 0;
+        }
+        .notes-section {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        .notes-section p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+        .notes-section strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .signature-section {
+            margin-top: 50px;
+            text-align: center;
+        }
+        .signature-line {
+            display: inline-block;
+            width: 400px;
+            border-bottom: 1px solid #000;
+            margin-bottom: 5px;
+        }
+        .checklist-section h2 {
+            margin-top: 25px;
+            color: #2c3e50;
+        }
+        .checklist-section ul {
+            list-style-type: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .checklist-section li {
+            background-color: #f9f9f9;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+
+        /* --- Nuevos estilos para la sección de imágenes --- */
+        .images-section {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; /* Permite que las imágenes se envuelvan si no caben en una fila */
+            gap: 10px;
+            padding: 10px;
+            border: 1px dashed #ddd;
+            border-radius: 4px;
+        }
+        .car-image {
+            width: 200px; /* Tamaño fijo para cada imagen */
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Autorización de Recepción de Vehículo</h1>
+        <p>
+            Yo, <strong>{{clientName}}</strong>, con teléfono <strong>{{clientPhone}}</strong>,
+            autorizo a la empresa a realizar la inspección y/o reparación
+            del siguiente vehículo:
+        </p>
+
+        <div class="info-section">
+            <p><strong>Modelo del vehículo:</strong> {{carModel}}</p>
+            <p><strong>Placa:</strong> {{carPlate}}</p>
+            <p><strong>Año:</strong> {{carYear}}</p>
+            <p><strong>Kilometraje:</strong> {{carKilometraje}} km</p>
+        </div>
+
+        {{carImages}}
+
+        <div class="checklist-section">
+            {{checklistItems}}
+        </div>
+
+        <div class="notes-section">
+            <p><strong>Observaciones del Asesor de Servicio:</strong></p>
+            <p>{{serviceAdvisorNotes}}</p>
+        </div>
+
+        <div class="notes-section">
+            <p><strong>Notas del Cliente:</strong></p>
+            <p>{{customerNotes}}</p>
+        </div>
+
+        <p style="margin-top: 20px;">
+            Entiendo que esta autorización permite a la empresa realizar los diagnósticos y
+            trabajos necesarios para la revisión del vehículo.
+        </p>
+
+        <div class="signature-section">
+            <div class="signature-line"></div>
+            <p>Firma del Cliente</p>
+            <p>Fecha: {{currentDate}}</p>
+        </div>
+    </div>
+</body>
+</html>
