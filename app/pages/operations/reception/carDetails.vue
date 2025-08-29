@@ -82,16 +82,7 @@
             </div>
           </section>
 
-          <section class="flex flex-col gap-4">
-            <h3 class="font-semibold text-gray-700">Subir Imágenes del Vehículo</h3>
-            <DxFileUploader
-              :multiple="true"
-              :accept="'image/*'"
-              :upload-mode="'useForm'"
-              :upload-url="''"
-              @value-changed="onValueChanged"
-            />
-          </section>
+          <ImageUploadSlots />
 
         </div>
       </div>
@@ -113,7 +104,7 @@ import { useReceptionStore } from '~/store/reception';
 import PaintEditor from '~/components/vuePaint/paintDetail.vue';
 import ClientHeader from '~/components/headerInfo.vue';
 import { DxButton } from 'devextreme-vue/button';
-import DxFileUploader from 'devextreme-vue/file-uploader'; // <-- Importa el componente
+import ImageUploadSlots from '~/components/clientReception/ImageUploadSlots.vue';
 
 const router = useRouter();
 const receptionStore = useReceptionStore();
@@ -133,28 +124,25 @@ const goPrevious = () => {
   router.push('/operations/reception/carCheck');
 };
 
-// Nueva función para el Uploader de DevExtreme
-function onValueChanged(e: any) {
-  // Limpiamos las imágenes del store antes de añadir las nuevas
-  receptionStore.clearCarImages();
-
-  const files = e.value;
-  if (files && files.length > 0) {
-    files.forEach((file: any) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target && event.target.result) {
-          receptionStore.addCarImage(event.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-}
+const blobToBase64 = (blob: Blob): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      resolve(reader.result as string);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
 
 async function handleFinalize() {
   if (!receptionStore.client || !receptionStore.car) {
     console.error("Faltan datos para generar el documento.");
+    return;
+  }
+
+  if (receptionStore.carImages.length < 3 || receptionStore.carImages.length > 6) {
+    alert('Por favor, sube entre 3 y 6 imágenes del vehículo para finalizar.');
     return;
   }
 
@@ -191,8 +179,22 @@ async function handleFinalize() {
 
     window.URL.revokeObjectURL(url);
 
+    // Convertir el PDF a Base64 y guardarlo en localStorage
+    const pdfBase64 = await blobToBase64(blob);
+
+    const newReceptionId = Math.floor(Math.random() * 1000) + 100;
+    receptionStore.setLastCompletedReception({
+      clientName: receptionStore.clientName || 'N/A',
+      carPlate: receptionStore.car.placa,
+      carBrand: receptionStore.car.marca,
+      receptionDate: new Date().toLocaleDateString('es-ES'),
+      receptionId: newReceptionId,
+      assignedMechanic: null,
+      pdfBase64: pdfBase64,
+    });
+
     receptionStore.resetReception();
-    router.push('/');
+    router.push('/operations/receptionList');
 
   } catch (error) {
     console.error('Fallo en la descarga:', error);
@@ -201,8 +203,9 @@ async function handleFinalize() {
 }
 </script>
 
+
 <style scoped>
-/* ... (estilos sin cambios) ... */
+/* ... (estilos sin cambios, excepto la sección de DxFileUploader que ya no existe) ... */
 .progress-bar-container-compact {
   display: flex;
   align-items: center;

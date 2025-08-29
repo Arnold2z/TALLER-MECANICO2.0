@@ -1,4 +1,4 @@
-// stores/reception.ts
+// store/reception.ts
 import { defineStore } from 'pinia';
 import type { Client, ReceptionCar, ChecklistItem, ChecklistStatus } from '~/types/reception';
 
@@ -10,7 +10,23 @@ interface ReceptionState {
   isFetchingChecks: boolean;
   serviceAdvisorNotes: string;
   customerNotes: string;
-  carImages: string[]; // <-- Añado la propiedad para las imágenes
+  carImages: string[];
+  lastCompletedReception: {
+    clientName: string;
+    carPlate: string;
+    carBrand: string;
+    receptionDate: string;
+    receptionId: number;
+    assignedMechanic: string | null;
+    pdfBase64: string;
+    coneId?: string | null; // NUEVA PROPIEDAD
+  } | null;
+  // NUEVAS PROPIEDADES PARA FLOTAS
+  isFleet: boolean;
+  fleetContactName: string;
+  fleetLegalRep: string;
+  // NUEVA PROPIEDAD PARA CONOS
+  coneId: string | null;
 }
 
 export const useReceptionStore = defineStore('reception', {
@@ -19,23 +35,19 @@ export const useReceptionStore = defineStore('reception', {
     car: null,
     checklist: [],
     commonChecks: [
-      "Motor",
-      "Frenos",
-      "Aceite",
-      "Suspensión",
-      "Llantas",
-      "Luces",
-      "AC",
-      "Carrocería",
-      "Interior",
-      "Tacómetro",
-      "Parabrisas",
-      "Radio"
+      "Motor", "Frenos", "Aceite", "Suspensión", "Llantas", "Luces",
+      "AC", "Carrocería", "Interior", "Tacómetro", "Parabrisas", "Radio"
     ],
     isFetchingChecks: false,
     serviceAdvisorNotes: '',
     customerNotes: '',
-    carImages: [], // <-- Inicializo el array vacío
+    carImages: [],
+    lastCompletedReception: null,
+    // INICIALIZACIÓN DE LAS NUEVAS PROPIEDADES
+    isFleet: false,
+    fleetContactName: '',
+    fleetLegalRep: '',
+    coneId: null,
   }),
   getters: {
     clientName(): string | null {
@@ -64,7 +76,11 @@ export const useReceptionStore = defineStore('reception', {
       this.checklist = [];
       this.serviceAdvisorNotes = '';
       this.customerNotes = '';
-      this.carImages = []; // <-- Reseteo las imágenes al finalizar
+      this.carImages = [];
+      this.isFleet = false;
+      this.fleetContactName = '';
+      this.fleetLegalRep = '';
+      this.coneId = null;
     },
     initializeChecklist() {
       if (this.commonChecks.length > 0) {
@@ -102,6 +118,24 @@ export const useReceptionStore = defineStore('reception', {
     },
     clearCarImages() {
       this.carImages = [];
+    },
+    setLastCompletedReception(data: ReceptionState['lastCompletedReception']) {
+      this.lastCompletedReception = data;
+      localStorage.setItem('lastCompletedReception', JSON.stringify(data));
+    },
+    loadLastCompletedReception() {
+      const storedData = localStorage.getItem('lastCompletedReception');
+      if (storedData) {
+        this.lastCompletedReception = JSON.parse(storedData);
+      }
+    },
+    // NUEVA ACCIÓN para establecer el tipo de cliente Flota
+    setIsFleet(isFleet: boolean) {
+      this.isFleet = isFleet;
+    },
+    // NUEVA ACCIÓN para establecer el cono
+    setCone(coneId: string) {
+      this.coneId = coneId;
     },
   },
 });

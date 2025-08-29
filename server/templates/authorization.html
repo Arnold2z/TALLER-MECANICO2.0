@@ -1,136 +1,214 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <title>Autorización de Recepción de Vehículo</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
             color: #333;
+            line-height: 1.6;
         }
-        .container {
+
+        .page {
             max-width: 800px;
-            margin: auto;
-            border: 1px solid #ccc;
-            padding: 20px;
-            border-radius: 8px;
+            margin: 40px auto;
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
+
+        .page-break {
+            page-break-before: always;
+        }
+
         h1 {
             color: #2c3e50;
             text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
         }
-        .info-section {
-            margin-bottom: 20px;
-            padding: 10px;
-            border: 1px dashed #ddd;
-            border-radius: 4px;
+
+        .intro-text {
+            text-align: justify;
+            margin-bottom: 25px;
         }
-        .info-section p {
-            margin: 5px 0;
+
+        .section {
+            margin-bottom: 30px;
         }
+
+        .section-title {
+            color: #555;
+            font-size: 18px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* --- Estilos para la nueva presentación de Datos del Vehículo --- */
+        .vehicle-data-container {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px 30px;
+        }
+
+        .vehicle-data-container p {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .vehicle-data-container strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .images-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .car-image {
+            width: 150px;
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .car-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- Estilos para la lista de Chequeos en dos columnas --- */
+        .checklist-columns {
+            columns: 2;
+            column-gap: 40px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .checklist-columns li {
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .checklist-columns li::before {
+            content: '•';
+            color: #2c3e50;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
         .notes-section {
-            margin-top: 20px;
-            border-top: 1px solid #eee;
-            padding-top: 15px;
+            margin-top: 30px;
         }
+
         .notes-section p {
-            margin: 5px 0;
-            line-height: 1.5;
+            margin: 5px 0 0;
+            color: #666;
+            padding-left: 10px;
+            border-left: 2px solid #eee;
         }
+
         .notes-section strong {
             display: block;
             margin-bottom: 5px;
         }
+
         .signature-section {
             margin-top: 50px;
             text-align: center;
+            padding-top: 20px;
+            border-top: 1px dashed #ddd;
         }
+
         .signature-line {
             display: inline-block;
-            width: 400px;
+            width: 300px;
             border-bottom: 1px solid #000;
             margin-bottom: 5px;
         }
-        .checklist-section h2 {
-            margin-top: 25px;
-            color: #2c3e50;
-        }
-        .checklist-section ul {
-            list-style-type: none;
-            padding: 0;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .checklist-section li {
-            background-color: #f9f9f9;
-            padding: 8px;
-            border-radius: 4px;
-            border: 1px solid #eee;
-        }
 
-        /* --- Nuevos estilos para la sección de imágenes --- */
-        .images-section {
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap; /* Permite que las imágenes se envuelvan si no caben en una fila */
-            gap: 10px;
-            padding: 10px;
-            border: 1px dashed #ddd;
-            border-radius: 4px;
-        }
-        .car-image {
-            width: 200px; /* Tamaño fijo para cada imagen */
-            height: auto;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+        .signature-info {
+            font-size: 14px;
+            color: #555;
+            margin: 5px 0;
         }
     </style>
 </head>
+
 <body>
-    <div class="container">
+    <div class="page">
         <h1>Autorización de Recepción de Vehículo</h1>
-        <p>
-            Yo, <strong>{{clientName}}</strong>, con teléfono <strong>{{clientPhone}}</strong>,
-            autorizo a la empresa a realizar la inspección y/o reparación
-            del siguiente vehículo:
+        <p class="intro-text">
+            Yo, <strong>{{clientName}}</strong>, con documento de <strong>{{clientIdentification}}</strong>,
+            autorizo al taller a realizar la inspección y/o reparación del siguiente vehículo:
         </p>
 
-        <div class="info-section">
-            <p><strong>Modelo del vehículo:</strong> {{carModel}}</p>
-            <p><strong>Placa:</strong> {{carPlate}}</p>
-            <p><strong>Año:</strong> {{carYear}}</p>
-            <p><strong>Kilometraje:</strong> {{carKilometraje}} km</p>
+        <div class="section">
+            <h2 class="section-title">Datos del Vehículo</h2>
+            <div class="vehicle-data-container">
+                <p><strong>Marca:</strong> {{carBrand}}</p>
+                <p><strong>Modelo:</strong> {{carModel}}</p>
+                <p><strong>Placa:</strong> {{carPlate}}</p>
+                <p><strong>Año:</strong> {{carYear}}</p>
+                <p><strong>Kilometraje:</strong> {{carKilometraje}} km</p>
+                <p><strong>Nivel de Gasolina:</strong> {{carFuel}}</p>
+                <p><strong>Temperatura:</strong> {{carTemperature}}</p>
+                <p><strong>Aceite:</strong> {{carOil}}</p>
+            </div>
         </div>
 
-        {{carImages}}
-
-        <div class="checklist-section">
-            {{checklistItems}}
+        <div class="section">
+            <h2 class="section-title">Imágenes del Vehículo</h2>
+            <div class="images-grid">
+                {{carImages}}
+            </div>
         </div>
 
-        <div class="notes-section">
-            <p><strong>Observaciones del Asesor de Servicio:</strong></p>
+        <div class="section">
+            <h2 class="section-title">Chequeo del Vehículo</h2>
+            <ul class="checklist-columns">
+                {{checklistItems}}
+            </ul>
+        </div>
+    </div>
+
+    <div class="page page-break">
+        <div class="notes-section section">
+            <h2 class="section-title">Observaciones</h2>
+            <p><strong>Asesor de Servicio:</strong></p>
             <p>{{serviceAdvisorNotes}}</p>
-        </div>
-
-        <div class="notes-section">
             <p><strong>Notas del Cliente:</strong></p>
             <p>{{customerNotes}}</p>
         </div>
 
-        <p style="margin-top: 20px;">
+        <p class="intro-text">
             Entiendo que esta autorización permite a la empresa realizar los diagnósticos y
             trabajos necesarios para la revisión del vehículo.
         </p>
 
         <div class="signature-section">
             <div class="signature-line"></div>
-            <p>Firma del Cliente</p>
-            <p>Fecha: {{currentDate}}</p>
+            <p class="signature-info">Firma del Cliente</p>
+            <p class="signature-info">Fecha: {{currentDate}}</p>
         </div>
     </div>
 </body>
+
 </html>

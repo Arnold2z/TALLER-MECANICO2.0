@@ -44,9 +44,9 @@
               <dx-button text="Refrescar" icon="refresh" @click="refreshData" />
             </DxItem>
             <DxItem location="after">
-              <button @click="showGeneralTable = true" class="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700 flex items-center gap-2">
-                Mostrar Tabla General
-              </button>
+                <button @click="showGeneralTable = true" class="px-4 py-2 bg-gray-400 text-white rounded shadow hover:bg-gray-600 flex items-center gap-2">
+                    Mostrar Tabla General
+                </button>
             </DxItem>
             <DxItem location="after" name="columnChooserButton" />
             <DxItem location="after" name="searchPanel" />
@@ -86,9 +86,6 @@
 
       <div v-else class="datagrid-container">
         <h1 class="page-title">Tabla General de Clientes</h1>
-        <button @click="showGeneralTable = false" class="px-4 py-2 bg-gray-500 text-white rounded shadow hover:bg-gray-600 mb-4">
-          &lt; Volver
-        </button>
         <DxDataGrid
           :data-source="generalData"
           :show-borders="true"
@@ -106,6 +103,19 @@
           <DxExport :enabled="true" file-name="Reporte General de Clientes" />
 
           <DxToolbar>
+            <DxItem location="before">
+              <button
+                class="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700 flex items-center gap-2"
+                @click="showAddModal = true"
+              >
+                + Agregar Cliente
+              </button>
+            </DxItem>
+            <DxItem location="after">
+                <button @click="showGeneralTable = false" class="px-4 py-2 bg-gray-400 text-white rounded shadow hover:bg-gray-600 flex items-center gap-2">
+                    Mostrar Tablas Separadas
+                </button>
+            </DxItem>
             <DxItem location="after" name="columnChooserButton" />
             <DxItem location="after" name="searchPanel" />
             <DxItem location="after" name="exportButton" />
@@ -117,6 +127,7 @@
             :data-field="column.key"
             :caption="column.label"
             :width="150"
+            :visible="column.visible"
             :cell-template="formatNullCellTemplate"
           />
 
@@ -258,27 +269,29 @@ const juridicoColumns = [
 ];
 
 const generalColumns = [
-  { key: 'cliente', label: 'Cliente' },
-  { key: 'tipoCliente', label: 'Tipo de Cliente' },
-  { key: 'nombre', label: 'Nombre' },
-  { key: 'apellido', label: 'Apellido' },
-  { key: 'tipoDocumento', label: 'Tipo de Documento' },
-  { key: 'numeroIdentificacion', label: 'No. Identificación' },
-  { key: 'rtn', label: 'RTN' },
-  { key: 'telefono', label: 'Teléfono' },
-  { key: 'correo', label: 'Correo Electrónico' },
-  { key: 'direccion', label: 'Dirección' },
-  { key: 'sexo', label: 'Sexo' },
-  { key: 'empresaNombre', label: 'Nombre de la Empresa' },
-  { key: 'empresaRubro', label: 'Rubro' },
-  { key: 'empresaRtn', label: 'RTN de la Empresa' },
-  { key: 'empresaDireccion', label: 'Dirección de la Empresa' },
-  { key: 'contactoNombre', label: 'Nombre del Contacto' },
-  { key: 'contactoApellido', label: 'Apellido del Contacto' },
-  { key: 'contactoCargo', label: 'Cargo' },
-  { key: 'contactoTelefono', label: 'Teléfono del Contacto' },
-  { key: 'contactoCorreo', label: 'Correo del Contacto' },
-  { key: 'contactoDireccion', label: 'Dirección del Contacto' },
+    { key: 'tipoCliente', label: 'Tipo de Cliente', visible: true },
+    { key: 'cliente', label: 'Cliente', visible: true },
+    { key: 'tipoDocumento', label: 'Tipo de Documento', visible: true },
+    { key: 'numeroIdentificacion', label: 'No. Identificación', visible: true },
+    { key: 'rtn', label: 'RTN', visible: true },
+    { key: 'empresaRtn', label: 'RTN de la Empresa', visible: true },
+    { key: 'correo', label: 'Correo', visible: true },
+    { key: 'direccion', label: 'Dirección', visible: true },
+    { key: 'empresaDireccion', label: 'Dirección de la Empresa', visible: true },
+
+    // Columnas que estarán ocultas por defecto
+    { key: 'nombre', label: 'Nombre', visible: false },
+    { key: 'apellido', label: 'Apellido', visible: false },
+    { key: 'sexo', label: 'Sexo', visible: false },
+    { key: 'telefono', label: 'Teléfono', visible: false },
+    { key: 'empresaNombre', label: 'Nombre de la Empresa', visible: false },
+    { key: 'empresaRubro', label: 'Rubro', visible: false },
+    { key: 'contactoNombre', label: 'Nombre del Contacto', visible: false },
+    { key: 'contactoApellido', label: 'Apellido del Contacto', visible: false },
+    { key: 'contactoCargo', label: 'Cargo', visible: false },
+    { key: 'contactoTelefono', label: 'Teléfono del Contacto', visible: false },
+    { key: 'contactoCorreo', label: 'Correo del Contacto', visible: false },
+    { key: 'contactoDireccion', label: 'Dirección del Contacto', visible: false },
 ];
 
 const activeColumns = computed(() => isJuridico.value ? juridicoColumns : naturalColumns);
@@ -329,9 +342,7 @@ const onDetailClick = (e) => {
 
 const onViewVehiclesClick = (e) => {
   const data = e.row.data;
-  // **LÍNEAS MODIFICADAS:** Guardamos el cliente en el store de Pinia.
   receptionStore.setClient(data);
-  // Eliminamos el uso de props en CarSelection, ya que ahora lee del store.
   showVehicles.value = true;
   scrollToSection(vehiclesSectionRef);
 };
